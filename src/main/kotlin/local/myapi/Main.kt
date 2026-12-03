@@ -136,7 +136,7 @@ suspend fun extractAudio(videoId: String): ResolveResponse {
             videoId = stream.videoId,
             audioUrl = stream.audioUrl,
             headers = stream.headers,
-            expiresAt = stream.expiresAt?.toEpochMilli()?.div(1000),
+            expiresAt = stream.expiresAt?.epochSeconds,
             transport = when {
                 stream.sabrBootstrap != null -> "SABR"
                 stream.mimeType == "application/x-mpegURL" -> "HLS"
