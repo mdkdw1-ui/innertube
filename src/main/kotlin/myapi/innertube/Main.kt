@@ -4,7 +4,7 @@ import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.application.*
 import io.ktor.server.engine.*
-import io.ktor.server.netty.*
+import io.ktor.server.cio.*
 import io.ktor.server.plugins.contentnegotiation.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
@@ -24,7 +24,7 @@ data class ExtractResponse(
 fun main() {
     val port = System.getenv("INNERTUBE_PORT")?.toIntOrNull() ?: 8787
 
-    embeddedServer(Netty, port = port, host = "127.0.0.1") {
+    embeddedServer(CIO, port = port, host = "127.0.0.1") {
         install(ContentNegotiation) {
             json(Json {
                 ignoreUnknownKeys = true
