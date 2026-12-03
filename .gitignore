@@ -1,0 +1,9 @@
+.gradle/
+build/
+dist/
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+.env
+.env.*
+*.bak
+*.tmp
