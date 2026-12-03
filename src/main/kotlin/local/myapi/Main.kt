@@ -46,7 +46,9 @@ val json = Json { ignoreUnknownKeys = true }
 
 fun main() {
     embeddedServer(CIO, port = 8899, host = "127.0.0.1") {
-        install(ContentNegotiation) { json(json) }
+        install(ContentNegotiation) {
+            json(json)
+        }
 
         routing {
             get("/health") {
@@ -58,8 +60,13 @@ fun main() {
                 val result = runCatching {
                     extractAudio(req.videoId)
                 }.getOrElse {
-                    ResolveResponse(ok = false, videoId = req.videoId, reason = it::class.simpleName)
+                    ResolveResponse(
+                        ok = false,
+                        videoId = req.videoId,
+                        reason = it::class.simpleName
+                    )
                 }
+
                 call.respond(
                     if (result.ok) HttpStatusCode.OK else HttpStatusCode.ServiceUnavailable,
                     result
@@ -71,8 +78,13 @@ fun main() {
                 val result = runCatching {
                     extractAudio(req.videoId)
                 }.getOrElse {
-                    ResolveResponse(ok = false, videoId = req.videoId, reason = it::class.simpleName)
+                    ResolveResponse(
+                        ok = false,
+                        videoId = req.videoId,
+                        reason = it::class.simpleName
+                    )
                 }
+
                 call.respond(HttpStatusCode.OK, result)
             }
         }
@@ -81,19 +93,21 @@ fun main() {
 
 suspend fun extractAudio(videoId: String): ResolveResponse {
     val httpClient = HttpClient(OkHttp)
-    val tube = InnerTube(httpClient)
+    val tube = InnerTube(httpClient = httpClient)
 
     return try {
         val configStore = RemotePlayerConfigStore(
             httpClient = tube.httpClient,
             repository = com.metrolist.innertubex.cipher.PlayerConfigRepository.disabled()
         )
+
         val cipher = YouTubeCipherService(tube.httpClient, configStore)
+
         val extractor = InnerTubeExtractor(
             configParser = YtConfigParserImpl(
-                httpClient = tube.httpClient,
-                innerTube = tube,
-                configStore = configStore,
+                tube.httpClient,
+                tube,
+                configStore,
                 cipherService = cipher
             ),
             cipherService = cipher,
@@ -122,7 +136,7 @@ suspend fun extractAudio(videoId: String): ResolveResponse {
             videoId = stream.videoId,
             audioUrl = stream.audioUrl,
             headers = stream.headers,
-            expiresAt = stream.expiresAt?.epochSecond,
+            expiresAt = stream.expiresAt?.toEpochMilli()?.div(1000),
             transport = when {
                 stream.sabrBootstrap != null -> "SABR"
                 stream.mimeType == "application/x-mpegURL" -> "HLS"
