@@ -3,9 +3,6 @@ plugins {
     application
 }
 
-
-}
-
 dependencies {
     implementation("com.github.MetrolistGroup.innertubex:innertubex:v0.13.2")
     implementation("io.ktor:ktor-server-core:2.3.12")
@@ -26,4 +23,12 @@ application {
 
 kotlin {
     jvmToolchain(17)
+}
+
+tasks.jar {
+    manifest {
+        attributes["Main-Class"] = "myapi.innertube.MainKt"
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from(configurations.runtimeClasspath.get().map { if (it.isDirectory) it else zipTree(it) })
 }
